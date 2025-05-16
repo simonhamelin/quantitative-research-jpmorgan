@@ -77,3 +77,14 @@ if __name__ == '__main__':
 ```
 ### Auteur :
 Simon HAMELIN
+
+
+A mettre sur linkedin  un jour :
+ID du diplome : TmKifJHp3nwv5iPvR
+url du diplome : 
+https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/J.P.%20Morgan/bWqaecPDbYAwSDqJy_JPMorgan%20Chase%20&%20Co._SfqLCbZkMyZs5YHtL_1725097909245_completion_certificate.pdf
+
+pour investisement banking job simulation :
+ID du diplome : PSiBaynGCGZnEj3Lw
+url du diplome : 
+https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/JPMorgan%20Chase/YD2kY95RQxQtXxFTS_JPMorgan%20Chase_SfqLCbZkMyZs5YHtL_1722919532902_completion_certificate.pdf
