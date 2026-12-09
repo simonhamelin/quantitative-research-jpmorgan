@@ -1,90 +1,61 @@
-# JP Morgan Chase & Co. Quantitative Research
+# JPMorgan Chase & Co. – Quantitative Research Job Simulation
 
-Un dépôt du travail effectué pour le programme d'expérience professionnelle en recherche quantitative de JP Morgan Chase & Co. via Forage. Ce programme a enseigné des compétences clés en analyse de données, programmation et mathématiques financières. Les tâches accomplies étaient :
+Travail réalisé en août 2024 pour la simulation virtuelle « Quantitative Research » de JPMorgan Chase & Co. sur la plateforme Forage (certificat : `certification.pdf`).
+Les exercices portent sur le prix du gaz naturel, la valorisation d'un contrat de stockage et le risque de crédit d'un portefeuille de prêts. Les jeux de données fournis par le programme sont dans `data/`.
 
-1. **Investigation et Analyse des Données de Prix :** Apprendre sur les marchés des matières premières et démontrer des compétences en analyse de données.
+## Contenu
 
-2. **Évaluation d'un Contrat de Stockage de Matières Premières :** Démontrer la compréhension des marchés financiers et de la tarification des dérivés.
+- **Prix du gaz naturel** (`task 1.py`) : modèle tendance linéaire + saisonnalité annuelle ajusté sur les 48 prix de fin de mois (octobre 2020 à septembre 2024). `interpoler(date)` donne un prix à n'importe quelle date ; `fonction_prix_futur(debut, fin)` donne une courbe journalière, par défaut jusqu'au 30/09/2025.
+- **Contrat de stockage** (`task 2.py`) : `contrat_prix(...)` parcourt les dates d'injection et de retrait dans l'ordre, refuse les opérations qui dépassent la capacité ou le stock, et cumule achats, ventes, coûts d'injection/retrait et coût de stockage mensuel.
+- **Risque de crédit** (`task 3.py`) : régression logistique entraînée sur 10 000 prêts pour estimer la probabilité de défaut, et `expected_loss(...)` pour la perte attendue.
+- **Notebook** (`task 4.ipynb`) : énoncés des quatre exercices et sorties enregistrées, dont le découpage des scores FICO en 10 classes (exercice 4).
 
-3. **Analyse du Risque de Crédit :** Analyser un portefeuille de prêts pour estimer la probabilité de défaut d'un client.
+## Points techniques
 
-4. **Catégorisation des Scores FICO :** Utiliser la programmation dynamique pour convertir les scores FICO en données catégorielles afin de prédire les défauts.
+- Moindres carrés écrits à la main avec NumPy : régression linéaire pour la tendance, puis projection des résidus sur un sinus et un cosinus de période 365 jours ; amplitude et phase obtenues avec `sqrt` et `arctan2`.
+- Interpolation et extrapolation : prix observé si la date est une fin de mois du jeu de données, valeur du modèle sinon.
+- Contrat de stockage simulé date par date sur l'union triée des dates, avec deux contraintes : volume maximal de l'installation et stock disponible.
+- Régression logistique scikit-learn (solveur `liblinear`) sur cinq variables, dont deux ratios construits : dette totale / revenu et encours du prêt / revenu.
 
-Les principales fonctions de réponse à chaque problème ont été enregistrées dans des fichiers Python séparés et un Jupyter notebook résume les réponses. Les données brutes utilisées pour tous les problèmes et un certificat de réussite ont également été inclus.
+## Stack
 
-**Mots Clés :** Programmation, Analyse de Données, Dérivés, Matières Premières, Pensée Critique, Statistiques, Risque de Crédit
+Python 3, NumPy, pandas, Matplotlib, scikit-learn, Jupyter.
 
-## Structure du Projet
+## Arborescence
 
-### Fichiers Python
-
-- `task1.py` : Investigation et analyse des données de prix.
-- `task2.py` : Évaluation d'un contrat de stockage de matières premières.
-- `task3.py` : Analyse du risque de crédit.
-- `task4.py` : Catégorisation des scores FICO.
-
-### Jupyter Notebook
-
-- `summary.ipynb` : Résumé des réponses aux problèmes.
-
-### Données
-
-- `data/Task 3 and 4_Loan_Data.csv` : Fichier CSV contenant les données de prêt utilisées pour les tâches 3 et 4.
-
-## Utilisation
-
-### Prérequis
-
-Assurez-vous d'avoir les bibliothèques suivantes installées :
-
-- `numpy`
-- `pandas`
-- `scikit-learn`
-
-Vous pouvez les installer en utilisant pip :
-
-```sh
-pip install numpy pandas scikit-learn
+```text
+.
+├── task 1.py           # prix du gaz naturel
+├── task 2.py           # contrat de stockage
+├── task 3.py           # probabilité de défaut et perte attendue
+├── task 4.ipynb        # notebook récapitulatif
+├── data/
+│   ├── nat_gas.csv
+│   └── Task 3 and 4_Loan_Data.csv
+└── certification.pdf   # certificat Forage
 ```
 
-### Exemple d'utilisation pour task2.py
-Code : 
+## Installation et utilisation
 
-```sh
-import unittest
+```bash
+pip install numpy pandas matplotlib scikit-learn jupyter
+```
+
+Les scripts définissent des fonctions et lisent `data/` en chemin relatif : les lancer depuis la racine du dépôt. Leurs noms contenant des espaces, on les charge avec `runpy` :
+
+```python
+import runpy
 from datetime import date
-from task2 import contrat_prix
 
-class TestContratPrix(unittest.TestCase):
+t1 = runpy.run_path("task 1.py")
+dates, prix = t1["fonction_prix_futur"](t1["date_debut"], t1["date_extrap"])
 
-    def test_injection_et_retrait(self):
-        dates_injection = [date(2023, 1, 1), date(2023, 2, 1)]
-        prix_injection = [10, 12]
-        dates_retrait = [date(2023, 3, 1), date(2023, 4, 1)]
-        prix_retrait = [15, 18]
-        taux = 100
-        taux_cout_stockage = 5
-        volume_total = 500
-        taux_cout_injection_retrait = 1
-
-        valeur_contrat = contrat_prix(dates_injection, prix_injection, dates_retrait, prix_retrait, taux, taux_cout_stockage, volume_total, taux_cout_injection_retrait)
-        
-        # Vérifiez que la valeur du contrat est correcte
-        self.assertEqual(valeur_contrat, 500)  # Remplacez 500 par la valeur attendue
-
-if __name__ == '__main__':
-    unittest.main()
+t2 = runpy.run_path("task 2.py")
+t2["contrat_prix"]([date(2022, 1, 1)], [20], [date(2022, 3, 1)], [25], 100000, 10000, 500000, 0.0005)
 ```
-### Auteur :
-Simon HAMELIN
 
+## Limites connues
 
-A mettre sur linkedin  un jour :
-ID du diplome : TmKifJHp3nwv5iPvR
-url du diplome : 
-https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/J.P.%20Morgan/bWqaecPDbYAwSDqJy_JPMorgan%20Chase%20&%20Co._SfqLCbZkMyZs5YHtL_1725097909245_completion_certificate.pdf
-
-pour investisement banking job simulation :
-ID du diplome : PSiBaynGCGZnEj3Lw
-url du diplome : 
-https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/JPMorgan%20Chase/YD2kY95RQxQtXxFTS_JPMorgan%20Chase_SfqLCbZkMyZs5YHtL_1722919532902_completion_certificate.pdf
+- `contrat_prix` calcule les achats et les ventes mais ne renvoie que le coût de stockage.
+- `expected_loss` crée la colonne `paiment_sur_revenu` alors que le modèle attend `paiment_sur_reven` : appelée sur un prêt brut, elle lève une `KeyError`.
+- Le notebook importe des modules (`analyze_price_data`, `commodity_pricing_model`, `credit_risk_analysis`, `bucket_fico_scores`) et lit `data/loan_data.csv`, absents du dépôt : il ne se ré-exécute pas tel quel. Le code de l'exercice 4 n'est pas dans le dépôt.
